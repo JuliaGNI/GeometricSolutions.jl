@@ -34,3 +34,13 @@ Defects found in review and not fixed in the change that found them.
   `test/dataseries.jl`.
 - **kind:** missing test
 - **found:** 2026-09-26
+
+### K4 · No test checks that a solution component named `retcode` or `stats` shadows the field.
+
+- **location:** `src/geometric_solution.jl:124`
+- **evidence:** `getproperty` returns a component of the data series before a field, so
+  `sol.retcode` and `sol.stats` give such a component and `getfield` reaches the field. No test
+  builds such a solution: `ODEProblem` with the initial conditions `(stats = [1.0],)` or
+  `(retcode = [1.0],)` raises `FieldError: type NamedTuple has no field q` in GeometricEquations.
+- **kind:** missing test
+- **found:** 2026-12-05, the decided edge "a component named `retcode` or `stats`" of the spec

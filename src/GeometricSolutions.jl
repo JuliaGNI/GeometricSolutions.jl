@@ -29,6 +29,11 @@ include("timeseries.jl")
 export TimeSeries
 public ntimesteps
 
+include("retcode.jl")
+
+export IntegrationStats, successful_retcode
+public ReturnCode
+
 include("geometric_solution.jl")
 
 export GeometricSolution
@@ -46,24 +51,30 @@ export compute_difference, compute_error_drift, compute_relative_error
 # `GeometricSolution` and a method on the alias is more specific than one on `GeometricSolution`.
 const SolutionODE{dType, tType, tsType <: TimeSeries{tType}, dsType <: NamedTuple,
     stType <: OffsetVector, probType <: Union{ODEProblem, SODEProblem, SubstepProblem},
-    perType} = GeometricSolution{dType, tType, tsType, dsType, stType, probType, perType}
+    perType, rType <: Real} = GeometricSolution{
+    dType, tType, tsType, dsType, stType, probType, perType, rType}
 const SolutionDAE{dType, tType, tsType <: TimeSeries{tType}, dsType <: NamedTuple,
     stType <: OffsetVector, probType <: DAEProblem,
-    perType} = GeometricSolution{dType, tType, tsType, dsType, stType, probType, perType}
+    perType, rType <: Real} = GeometricSolution{
+    dType, tType, tsType, dsType, stType, probType, perType, rType}
 const SolutionSDE{dType, tType, tsType <: TimeSeries{tType}, dsType <: NamedTuple,
     stType <: OffsetVector, probType <: SDEProblem,
-    perType} = GeometricSolution{dType, tType, tsType, dsType, stType, probType, perType}
+    perType, rType <: Real} = GeometricSolution{
+    dType, tType, tsType, dsType, stType, probType, perType, rType}
 const SolutionPODE{dType, tType, tsType <: TimeSeries{tType}, dsType <: NamedTuple,
     stType <: OffsetVector,
     probType <: Union{PODEProblem, HODEProblem, IODEProblem, LODEProblem},
-    perType} = GeometricSolution{dType, tType, tsType, dsType, stType, probType, perType}
+    perType, rType <: Real} = GeometricSolution{
+    dType, tType, tsType, dsType, stType, probType, perType, rType}
 const SolutionPDAE{dType, tType, tsType <: TimeSeries{tType}, dsType <: NamedTuple,
     stType <: OffsetVector,
     probType <: Union{PDAEProblem, HDAEProblem, IDAEProblem, LDAEProblem},
-    perType} = GeometricSolution{dType, tType, tsType, dsType, stType, probType, perType}
+    perType, rType <: Real} = GeometricSolution{
+    dType, tType, tsType, dsType, stType, probType, perType, rType}
 const SolutionPSDE{dType, tType, tsType <: TimeSeries{tType}, dsType <: NamedTuple,
     stType <: OffsetVector, probType <: PSDEProblem,
-    perType} = GeometricSolution{dType, tType, tsType, dsType, stType, probType, perType}
+    perType, rType <: Real} = GeometricSolution{
+    dType, tType, tsType, dsType, stType, probType, perType, rType}
 
 export SolutionODE, SolutionDAE, SolutionSDE
 export SolutionPODE, SolutionPDAE, SolutionPSDE
