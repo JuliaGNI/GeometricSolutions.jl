@@ -10,5 +10,5 @@ Documentation for [GeometricSolutions](https://github.com/JuliaGNI/GeometricSolu
 ```
 
 ```@autodocs
-Modules = [GeometricSolutions]
+Modules = [GeometricSolutions, GeometricSolutions.ReturnCode]
 ```

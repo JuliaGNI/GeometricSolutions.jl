@@ -10,6 +10,12 @@ Contains all fields necessary to store the solution of a GeometricProblem.
 * `step`: store every step'th time step (default: 1)
 * `nstore`: number of time steps to store
 * `offset`: offset of current time step
+* `retcode`: the [`ReturnCode`](@ref) of the last run; `ReturnCode.Default` before any run
+* `stats`: the [`IntegrationStats`](@ref) of the last run, with `R = real(datatype(problem))`;
+  every count 0 and `maxfnorm` zero before any run
+
+A solution component named `retcode` or `stats` shadows the field in `sol.retcode` and
+`sol.stats`; `getfield(sol, :retcode)` and `getfield(sol, :stats)` reach the fields.
 
 ### Constructors
 
@@ -28,7 +34,7 @@ mutable struct GeometricSolution{
     tsType <: TimeSeries{tType},
     dsType <: NamedTuple,
     stType <: OffsetVector,
-    probType, perType} <:
+    probType, perType, rType <: Real} <:
                AbstractSolution{dType, tType}
     timeser::tsType
     dataser::dsType
@@ -40,6 +46,9 @@ mutable struct GeometricSolution{
     step::Int
     nstore::Int
     offset::Int
+
+    retcode::ReturnCode.T
+    stats::IntegrationStats{rType}
 
     function GeometricSolution(
             timeser::TimeSeries, problem::GeometricProblem, step::Int = 1)
@@ -64,9 +73,12 @@ mutable struct GeometricSolution{
 
         period = _periodicity(dataser, periodicity(problem))
 
-        sol = new{datatype(problem), timetype(problem),
-            typeof(timeser), typeof(dataser), typeof(statser), typeof(problem), typeof(period)}(
-            timeser, dataser, statser, problem, period, step, nstore, 0)
+        R = real(datatype(problem))
+
+        sol = new{datatype(problem), timetype(problem), typeof(timeser), typeof(dataser),
+            typeof(statser), typeof(problem), typeof(period), R}(
+            timeser, dataser, statser, problem, period, step, nstore, 0,
+            ReturnCode.Default, IntegrationStats{R}())
 
         sol[0] = ics
         return sol

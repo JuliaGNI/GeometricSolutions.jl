@@ -11,6 +11,34 @@ This file was started on 2026-08-31. 52 versions were released before it, the mo
 tags. It is named as a gap rather than reconstructed, because a changelog assembled after the
 fact loses exactly the reasoning that makes it worth keeping.
 
+## [Unreleased] — targeting 0.7.4
+
+### New Features
+
+- **A `GeometricSolution` carries the outcome of a run: `sol.retcode` and `sol.stats`.** The
+  return code is a value of the new enum `ReturnCode.T`, with SciML's names `Default`,
+  `Success`, `MaxIters`, `Stalled`, `InternalLineSearchFailed`, `InternalLinearSolveFailed` and
+  `Unstable`. `ReturnCode` is public and not exported. The new exported
+  `successful_retcode(retcode)` is `true` for `Success` only. The stats are the new exported
+  type `IntegrationStats{R}`, isbits for an isbits `R`, with the counts `naccept`,
+  `nnonliniter`, `nnonlinconvfail`, `nmaxiters`, `nstalled`, `nlinesearchfail`, `nsingular`,
+  `nnonfinite` and `nresidual`, and the largest residual norm `maxfnorm::R`, where
+  `R = real(datatype(problem))`. A new solution has `ReturnCode.Default` and
+  `IntegrationStats{R}()`, every count 0 and `maxfnorm` zero; both fields can be assigned,
+  `sol.retcode = ReturnCode.Unstable`, `sol.stats = stats`. This package only stores the two
+  fields; nothing in it writes them during a run. The HDF5 extension neither stores nor
+  restores them, so a solution read back has `Default` and zero stats. An `EnsembleSolution`
+  has no return code of its own; each member solution has its fields. A solution component
+  named `retcode` or `stats` shadows the field in `sol.retcode`, as components already shadow
+  `step` and `nstore`; `getfield` reaches the field.
+- **`GeometricSolution` has a new last type parameter, `R`,** the real type of the stats, and
+  each alias `SolutionODE`, `SolutionDAE`, `SolutionSDE`, `SolutionPODE`, `SolutionPDAE` and
+  `SolutionPSDE` takes it too. Every constructor is unchanged, and a method on an alias is still
+  more specific than one on `GeometricSolution`. A method written against the seven parameters,
+  such as `compute_one_form(::GeometricSolution{dType, tType, tsType, dsType, stType, probType,
+  perType})`, still matches; only code that spells out the full concrete type of a solution
+  needs the eighth parameter.
+
 ## [0.7.3]
 
 ### Bug Fixes
