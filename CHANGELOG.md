@@ -31,6 +31,9 @@ fact loses exactly the reasoning that makes it worth keeping.
   has no return code of its own; each member solution has its fields. A solution component
   named `retcode` or `stats` shadows the field in `sol.retcode`, as components already shadow
   `step` and `nstore`; `getfield` reaches the field.
+
+### Changes
+
 - **`GeometricSolution` has a new last type parameter, `R`,** the real type of the stats, and
   each alias `SolutionODE`, `SolutionDAE`, `SolutionSDE`, `SolutionPODE`, `SolutionPDAE` and
   `SolutionPSDE` takes it too. Every constructor is unchanged, and a method on an alias is still
