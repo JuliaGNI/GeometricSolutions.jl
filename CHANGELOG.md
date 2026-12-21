@@ -11,6 +11,15 @@ This file was started on 2026-08-31. 52 versions were released before it, the mo
 tags. It is named as a gap rather than reconstructed, because a changelog assembled after the
 fact loses exactly the reasoning that makes it worth keeping.
 
+## [Unreleased]
+
+### Tests
+
+- `test/quality/explicit_imports.jl` enables `all_explicit_imports_are_public` and
+  `all_qualified_accesses_are_public` (ignoring `Base.Callable`), and adds `test_explicit_imports`
+  coverage for `GeometricSolutionsHDF5Ext` (with `no_implicit_imports` enabled and ignoring
+  `HDF5.H5DataStore`).
+
 ## [0.7.4]
 
 ### New Features
