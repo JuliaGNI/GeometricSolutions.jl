@@ -47,6 +47,7 @@ fact loses exactly the reasoning that makes it worth keeping.
 - The `[compat]` floor of GeometricBase is raised from 0.15.0 to 0.15.6. With an older version, a
   stored state of an ODE problem takes 1056 to 1376 bytes instead of 448, and the bound of
   `test/integration/solutions.jl` on the bytes per stored state fails.
+- `KNOWN_ISSUES.md` drops K2, a `version` in `Project.toml` behind the newest tag: both are 0.7.4.
 
 ### Tests
 
