@@ -93,6 +93,50 @@ end
     @test 0 < bytes / 1000 < 576
 end
 
+@testset "$(rpad("Solution inference",80))" begin
+    infers(f, args...) = isconcretetype(only(Base.return_types(f, map(typeof, args))))
+
+    ode = Tests.ExponentialGrowth.odeproblem()
+    pode = PODEProblem((v, t, q, p, params) -> (v[1] = p[1]),
+        (f, t, q, p, params) -> (f[1] = -q[1]), (0.0, 1.0), 0.1, [1.0], [0.0])
+
+    for prob in (ode, pode)
+        # The constructor adds no uninferred step of its own: its type is inferred exactly when the
+        # type of `initialstate` is, which depends on the version of GeometricBase.
+        @test infers(GeometricSolution, prob) == infers(initialstate, prob)
+        @test infers(GeometricSolution, prob, 2) == infers(initialstate, prob)
+
+        # The type does not depend on the number of steps.
+        @test typeof(GeometricSolution(prob)) == typeof(GeometricSolution(prob, 5))
+        @test typeof(GeometricSolution(TimeSeries(3, 0.1), prob)) ==
+              typeof(GeometricSolution(TimeSeries(7, 0.1), prob))
+
+        states = [initialstate(prob) for _ in 1:3]
+        data = @inferred GeometricSolutions._dataseries(states)
+        @test keys(data) == keys(states[1])
+        @test all(k -> all(i -> data[k][i - 1] === parent(states[i][k]), 1:3), keys(data))
+    end
+
+    # The components of the periodicity follow the solution: a missing one is null, others drop.
+    period = @inferred GeometricSolutions._periodicity((t = 1, q = 2), (p = 3, q = 4))
+    @test period === (t = NullPeriodicity(), q = 4)
+end
+
+@testset "$(rpad("Stored initial state",80))" begin
+    prob = Tests.ExponentialGrowth.odeproblem()
+    q₀ = copy(parent(initialstate(prob).q))
+    sol = GeometricSolution(prob)
+
+    @test sol[0].q == q₀
+    @test all(n -> all(iszero, sol[n].q), 1:nstore(sol))
+
+    # The values of a state share no array with the problem, nor with those of another state.
+    sol[0].q .= 7
+    @test initialstate(prob).q == q₀
+    @test all(iszero, sol[1].q)
+    @test sol.q[0] === parent(sol[0].q)
+end
+
 @testset "$(rpad("Solution type aliases",80))" begin
     ode = Tests.ExponentialGrowth.odeproblem()
     pode = PODEProblem((v, t, q, p, params) -> (v[1] = p[1]),

@@ -2,16 +2,6 @@
 
 Defects found in review and not fixed in the change that found them.
 
-### K2 · `Project.toml` declares `version = "0.6.4"` while the newest tag is `v0.6.5`.
-
-- **location:** `Project.toml`
-- **evidence:** Noticed
-  2026-08-31 while seeding this file; the cause has not been established and nothing was
-  changed. Resolve before the next release, since the close-out commit sets `version` by hand
-  and would otherwise re-use a burnt number.
-- **kind:** not verified
-- **found:** 2026-08-31
-
 ### K3 · A single `GeometricSolution` has no HDF5 methods.
 
 - **location:** —
@@ -37,7 +27,7 @@ Defects found in review and not fixed in the change that found them.
 
 ### K4 · No test checks that a solution component named `retcode` or `stats` shadows the field.
 
-- **location:** `src/geometric_solution.jl:124`
+- **location:** `src/geometric_solution.jl` `function Base.getproperty(`
 - **evidence:** `getproperty` returns a component of the data series before a field, so
   `sol.retcode` and `sol.stats` give such a component and `getfield` reaches the field. No test
   builds such a solution: `ODEProblem` with the initial conditions `(stats = [1.0],)` or

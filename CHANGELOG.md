@@ -13,7 +13,25 @@ fact loses exactly the reasoning that makes it worth keeping.
 
 ## [Unreleased]
 
+### Breaking Changes
+
+- **`TimeSeries{T, N, OT}` is now `TimeSeries{T, OT}`: the number of steps `N` is no type parameter
+  any more.** `ntime(ts)` returns it as before. A signature or an annotation that names only
+  `TimeSeries{T}` needs no change. With `N` in the type, the type of every `GeometricSolution`
+  depended on its number of steps, so it could not be inferred, and each new number of steps compiled
+  the constructor and every method that takes a solution again (35 ms for the constructor).
+
 ### Performance
+
+- **The type of `GeometricSolution(problem)` is inferred where the type of `initialstate(problem)`
+  is.** The constructor collected the data series and the periodicity by keys that were known only
+  at runtime, which also made 2 to 4 allocations per stored state for a DAE, PODE, IODE or IDAE
+  problem and none for an ODE problem, and it copied the initial state into a second one. Per stored
+  state, it now allocates only the arrays of that state. For 1000 steps of an IDAE problem with 4
+  components, a construction goes from 24 159 to 20 103 allocations, for an IODE problem from 20 131
+  to 16 085, and for an ODE problem from 8 078 to 8 049 (Julia 1.13.5, GeometricBase 0.15.7, against
+  `089ebbc`). `initialstate` is not inferred with GeometricBase 0.15.7. The stored values are
+  unchanged.
 
 - **The `GeometricSolution` constructor writes the times into the stored states without a dynamic
   dispatch per state.** The type of the initial state is not inferred from the problem, so the loop
@@ -24,8 +42,18 @@ fact loses exactly the reasoning that makes it worth keeping.
   and from 1.68 MB to 1.25 MB (Julia 1.13.5, GeometricBase 0.15.7, against `2c7770e`). The stored
   values are unchanged.
 
+### Changed
+
+- The `[compat]` floor of GeometricBase is raised from 0.15.0 to 0.15.6. With an older version, a
+  stored state of an ODE problem takes 1056 to 1376 bytes instead of 448, and the bound of
+  `test/integration/solutions.jl` on the bytes per stored state fails.
+- `KNOWN_ISSUES.md` drops K2, a `version` in `Project.toml` behind the newest tag: both are 0.7.4.
+
 ### Tests
 
+- `test/integration/solutions.jl` checks that the constructor is inferred exactly when
+  `initialstate` is, that the type of a solution does not depend on its number of steps, and that
+  the values of the stored initial state share no array with the problem.
 - `test/integration/solutions.jl` checks the time of every stored state, for `step = 1` and
   `step = 10`, and bounds the bytes that a construction allocates per stored state. The bound fails
   with the loop in the constructor body. `test/helpers/allocations.jl` holds `min_allocated`.

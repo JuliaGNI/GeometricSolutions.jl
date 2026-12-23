@@ -58,31 +58,33 @@ mutable struct GeometricSolution{
 
         t = DataSeries([timeser[n * step] for n in 0:nstore])
 
-        states = [zero(ics) for _ in 0:nstore]
+        # `initialstate` returns a new state, so it is itself the state at the initial time.
+        states = [n == 0 ? ics : zero(ics) for n in 0:nstore]
         statser = OffsetVector(states, 0:nstore)
 
-        # The type of `ics` is not inferred, so a loop in this body dispatches at every state.
+        # Where the type of `ics` is not inferred, a loop in this body dispatches at every state.
         # `foreach` is a function barrier: it dispatches once, on the concrete type of `states`.
         foreach((st, tₙ) -> st.t = tₙ, states, t)
 
-        dats = Tuple(
-            DataSeries([parent(states[i][k]) for i in eachindex(states)]
-            ) for k in keys(ics))
-
-        dataser = merge((; t), NamedTuple{keys(ics)}(dats))
+        dataser = merge((; t), _dataseries(states))
 
         period = _periodicity(dataser, periodicity(problem))
 
         R = real(datatype(problem))
 
-        sol = new{datatype(problem), timetype(problem), typeof(timeser), typeof(dataser),
+        new{datatype(problem), timetype(problem), typeof(timeser), typeof(dataser),
             typeof(statser), typeof(problem), typeof(period), R}(
             timeser, dataser, statser, problem, period, step, nstore, 0,
             ReturnCode.Default, IntegrationStats{R}())
-
-        sol[0] = ics
-        return sol
     end
+end
+
+# One `DataSeries` per component of the states, which shares the arrays of the states. The keys go
+# through `Val`, so that the type of each series is inferred.
+_dataseries(states, k::Val) = DataSeries([parent(st[k]) for st in states])
+function _dataseries(states)
+    ks = keys(first(states))
+    NamedTuple{ks}(map(k -> _dataseries(states, k), map(Val, ks)))
 end
 
 function GeometricSolution(problem::GeometricProblem, args...)
