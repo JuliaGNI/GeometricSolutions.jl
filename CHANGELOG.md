@@ -13,8 +13,21 @@ fact loses exactly the reasoning that makes it worth keeping.
 
 ## [Unreleased]
 
+### Performance
+
+- **The `GeometricSolution` constructor writes the times into the stored states without a dynamic
+  dispatch per state.** The type of the initial state is not inferred from the problem, so the loop
+  in the constructor dispatched at every state and made 5 allocations, about 256 bytes, for each. It
+  now runs behind a function barrier. For 1000 steps of an ODE problem with 4 components, a
+  construction goes from 13 060 to 8 078 allocations and from 800 kB to 544 kB; for the
+  corresponding IODE problem, from 25 113 to 20 131 allocations and from 1.68 MB to 1.25 MB
+  (Julia 1.13.5, GeometricBase 0.15.7, against `2c7770e`). The stored values are unchanged.
+
 ### Tests
 
+- `test/integration/solutions.jl` checks the time of every stored state, for `step = 1` and
+  `step = 10`, and bounds the bytes that a construction allocates per stored state. The bound fails
+  with the loop in the constructor body. `test/helpers/allocations.jl` holds `min_allocated`.
 - `test/quality/explicit_imports.jl` enables `all_explicit_imports_are_public` and
   `all_qualified_accesses_are_public` (ignoring `Base.Callable`), and adds `test_explicit_imports`
   coverage for `GeometricSolutionsHDF5Ext` (with `no_implicit_imports` enabled and ignoring

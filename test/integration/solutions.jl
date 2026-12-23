@@ -6,6 +6,8 @@ using Test
 using GeometricBase: eachsample
 using GeometricSolutions: arrays
 
+include("../helpers/allocations.jl")
+
 const nstep = 10
 
 @testset "$(rpad("Geometric Solution",80))" begin
@@ -73,6 +75,22 @@ end
     esol = EnsembleSolution(ens)
     @test ntime(esol) == 105
     @test all(s -> ntime(s) == 105, esol)
+end
+
+@testset "$(rpad("Time of the stored states",80))" begin
+    odeproblem(n) = Tests.ExponentialGrowth.odeproblem(; tbegin = 0.0, tend = n * 0.1, Δt = 0.1)
+
+    for step in (1, nstep)
+        sol = GeometricSolution(odeproblem(100), step)
+        @test all(n -> sol[n].t == sol.t[n] == timesteps(sol)[n * step], eachindex(sol.t))
+    end
+
+    # A stored state of this problem takes 448 bytes, and a loop over the states that dispatches at
+    # run time adds about 256 bytes per state. The bound is halfway between; the lower bound is the
+    # positive control, because a state cannot be stored without an allocation.
+    bytes = min_allocated(GeometricSolution, odeproblem(1100)) -
+            min_allocated(GeometricSolution, odeproblem(100))
+    @test 0 < bytes / 1000 < 576
 end
 
 @testset "$(rpad("Solution type aliases",80))" begin

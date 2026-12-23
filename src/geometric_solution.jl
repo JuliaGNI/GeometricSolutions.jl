@@ -61,9 +61,9 @@ mutable struct GeometricSolution{
         states = [zero(ics) for _ in 0:nstore]
         statser = OffsetVector(states, 0:nstore)
 
-        for n in eachindex(statser)
-            statser[n].t = t[n]
-        end
+        # The type of `ics` is not inferred, so a loop in this body dispatches at every state.
+        # `foreach` is a function barrier: it dispatches once, on the concrete type of `states`.
+        foreach((st, tₙ) -> st.t = tₙ, states, t)
 
         dats = Tuple(
             DataSeries([parent(states[i][k]) for i in eachindex(states)]
