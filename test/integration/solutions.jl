@@ -130,7 +130,7 @@ end
     @test sol[0].q == q₀
     @test all(n -> all(iszero, sol[n].q), 1:nstore(sol))
 
-    # The solution shares no array with the problem, nor two states with each other.
+    # The values of a state share no array with the problem, nor with those of another state.
     sol[0].q .= 7
     @test initialstate(prob).q == q₀
     @test all(iszero, sol[1].q)
