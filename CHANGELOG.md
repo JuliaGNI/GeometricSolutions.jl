@@ -17,11 +17,12 @@ fact loses exactly the reasoning that makes it worth keeping.
 
 - **The `GeometricSolution` constructor writes the times into the stored states without a dynamic
   dispatch per state.** The type of the initial state is not inferred from the problem, so the loop
-  in the constructor dispatched at every state and made 5 allocations, about 256 bytes, for each. It
-  now runs behind a function barrier. For 1000 steps of an ODE problem with 4 components, a
-  construction goes from 13 060 to 8 078 allocations and from 800 kB to 544 kB; for the
-  corresponding IODE problem, from 25 113 to 20 131 allocations and from 1.68 MB to 1.25 MB
-  (Julia 1.13.5, GeometricBase 0.15.7, against `2c7770e`). The stored values are unchanged.
+  in the constructor dispatched at every state and made 5 allocations for each, about 256 bytes for
+  an ODE problem and 432 bytes for an IODE problem. It now runs behind a function barrier. For 1000
+  steps of an ODE problem with 4 components, a construction goes from 13 060 to 8 078 allocations
+  and from 800 kB to 544 kB; for the corresponding IODE problem, from 25 113 to 20 131 allocations
+  and from 1.68 MB to 1.25 MB (Julia 1.13.5, GeometricBase 0.15.7, against `2c7770e`). The stored
+  values are unchanged.
 
 ### Tests
 
