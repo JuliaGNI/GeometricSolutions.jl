@@ -1,11 +1,10 @@
-struct TimeSeries{T, N, OT <: OffsetVector{T}} <: AbstractVector{T}
+struct TimeSeries{T, OT <: OffsetVector{T}} <: AbstractVector{T}
     t::OT
     Δt::T
 
     function TimeSeries(ti::AbstractVector, Δt::T) where {T <: Real}
-        n = length(ti) - 1
-        t = OffsetVector(ti, 0:n)
-        new{T, n, typeof(t)}(t, Δt)
+        t = OffsetVector(ti, 0:(length(ti) - 1))
+        new{T, typeof(t)}(t, Δt)
     end
 end
 
@@ -71,7 +70,7 @@ end
 @inline GeometricBase.timespan(ts::TimeSeries) = (ts[begin], ts[end])
 @inline GeometricBase.timestep(ts::TimeSeries) = ts.Δt
 
-@inline GeometricBase.ntime(ts::TimeSeries{T, N}) where {T, N} = N
+@inline GeometricBase.ntime(ts::TimeSeries) = lastindex(ts)
 @inline GeometricBase.eachtimestep(ts::TimeSeries) = Base.OneTo(ntime(ts))
 
 function Base.:(==)(ts1::TimeSeries, ts2::TimeSeries)

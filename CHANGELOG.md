@@ -13,7 +13,24 @@ fact loses exactly the reasoning that makes it worth keeping.
 
 ## [Unreleased]
 
+### Breaking Changes
+
+- **`TimeSeries{T, N, OT}` is now `TimeSeries{T, OT}`: the number of steps `N` is no type parameter
+  any more.** `ntime(ts)` returns it as before. A signature or an annotation that names only
+  `TimeSeries{T}` needs no change. With `N` in the type, the type of every `GeometricSolution`
+  depended on its number of steps, so it could not be inferred, and each new number of steps compiled
+  the constructor and every method that takes a solution again (35 ms for the constructor).
+
 ### Performance
+
+- **The type of `GeometricSolution(problem)` is inferred where the type of `initialstate(problem)`
+  is.** The constructor collected the data series and the periodicity by keys that were known only
+  at runtime, which also boxed the variables of every state, and it copied the initial state into a
+  second one. It now allocates the arrays of the stored states and their containers, and nothing
+  else. For 1000 steps of an IDAE problem with 4 components, a construction goes from 24 159 to
+  20 103 allocations, for an IODE problem from 20 131 to 16 085, and for an ODE problem from 8 078 to
+  8 049 (Julia 1.13.5, GeometricBase 0.15.7, against `089ebbc`). `initialstate` is not inferred with
+  GeometricBase 0.15.7. The stored values are unchanged.
 
 - **The `GeometricSolution` constructor writes the times into the stored states without a dynamic
   dispatch per state.** The type of the initial state is not inferred from the problem, so the loop
@@ -26,6 +43,9 @@ fact loses exactly the reasoning that makes it worth keeping.
 
 ### Tests
 
+- `test/integration/solutions.jl` checks that the constructor is inferred exactly when
+  `initialstate` is, that the type of a solution does not depend on its number of steps, and that
+  the stored initial state shares no array with the problem.
 - `test/integration/solutions.jl` checks the time of every stored state, for `step = 1` and
   `step = 10`, and bounds the bytes that a construction allocates per stored state. The bound fails
   with the loop in the constructor body. `test/helpers/allocations.jl` holds `min_allocated`.

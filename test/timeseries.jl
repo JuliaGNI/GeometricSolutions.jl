@@ -25,6 +25,10 @@ using Test
     @test ndims(ts) == 1
     @test ntime(ts) == nt
 
+    # The number of steps is a value, not part of the type.
+    @test typeof(@inferred TimeSeries(ttbeg, ttend, Δt)) == typeof(TimeSeries(nt + 1, Δt))
+    @test (@inferred ntime(ts)) == nt
+
     @test firstindex(ts) == 0
     @test firstindex(ts, 1) == firstindex(ts.t, 1)
     @test firstindex(ts, 2) == 1
