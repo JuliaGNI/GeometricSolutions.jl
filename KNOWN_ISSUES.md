@@ -44,11 +44,3 @@ Defects found in review and not fixed in the change that found them.
   `(retcode = [1.0],)` raises `FieldError: type NamedTuple has no field q` in GeometricEquations.
 - **kind:** missing test
 - **found:** 2026-12-05, the decided edge "a component named `retcode` or `stats`" of the spec
-
-### K5 · The bound on the bytes per stored state fails with GeometricBase 0.15.0, the lower `[compat]` bound.
-
-- **location:** `test/integration/solutions.jl` `@test 0 < bytes / 1000 < 576`
-- **evidence:** with GeometricBase 0.15.0 on Julia 1.13.5, a stored state of the ODE problem of the
-  test takes 1376 bytes; with 0.15.7 it takes 448. The Downgrade workflow runs this combination.
-- **kind:** defect
-- **found:** 2026-12-23

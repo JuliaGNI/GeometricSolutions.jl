@@ -42,6 +42,12 @@ fact loses exactly the reasoning that makes it worth keeping.
   and from 1.68 MB to 1.25 MB (Julia 1.13.5, GeometricBase 0.15.7, against `2c7770e`). The stored
   values are unchanged.
 
+### Changed
+
+- The `[compat]` floor of GeometricBase is raised from 0.15.0 to 0.15.6. With an older version, a
+  stored state of an ODE problem takes 1056 to 1376 bytes instead of 448, and the bound of
+  `test/integration/solutions.jl` on the bytes per stored state fails.
+
 ### Tests
 
 - `test/integration/solutions.jl` checks that the constructor is inferred exactly when
