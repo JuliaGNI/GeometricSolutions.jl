@@ -11,7 +11,7 @@ This file was started on 2026-08-31. 52 versions were released before it, the mo
 tags. It is named as a gap rather than reconstructed, because a changelog assembled after the
 fact loses exactly the reasoning that makes it worth keeping.
 
-## [Unreleased]
+## [0.8.0]
 
 ### Breaking Changes
 
@@ -30,7 +30,7 @@ fact loses exactly the reasoning that makes it worth keeping.
   state, it now allocates only the arrays of that state. For 1000 steps of an IDAE problem with 4
   components, a construction goes from 24 159 to 20 103 allocations, for an IODE problem from 20 131
   to 16 085, and for an ODE problem from 8 078 to 8 049 (Julia 1.13.5, GeometricBase 0.15.7, against
-  `089ebbc`). `initialstate` is not inferred with GeometricBase 0.15.7. The stored values are
+  `089ebbc`). `initialstate` is inferred from GeometricBase 0.15.8 on. The stored values are
   unchanged.
 
 - **The `GeometricSolution` constructor writes the times into the stored states without a dynamic
@@ -47,7 +47,7 @@ fact loses exactly the reasoning that makes it worth keeping.
 - The `[compat]` floor of GeometricBase is raised from 0.15.0 to 0.15.6. With an older version, a
   stored state of an ODE problem takes 1056 to 1376 bytes instead of 448, and the bound of
   `test/integration/solutions.jl` on the bytes per stored state fails.
-- `KNOWN_ISSUES.md` drops K2, a `version` in `Project.toml` behind the newest tag: both are 0.7.4.
+- `KNOWN_ISSUES.md` drops K2, a `version` in `Project.toml` behind the newest tag: the two agree.
 
 ### Tests
 
