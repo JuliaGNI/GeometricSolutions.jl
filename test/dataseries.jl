@@ -1,3 +1,4 @@
+using GeometricBase
 using GeometricSolutions
 using OffsetArrays
 using Random
@@ -62,6 +63,17 @@ nt = 10
     @test parent(zero(ds)) == zero(parent(ds))
 
     @test relative_maximum_error(DataSeries(d), ds) == 0
+
+    ds_reset = DataSeries([1.0, 2.0, 5.0])
+    @test ds_reset[begin] != ds_reset[end]
+    GeometricBase.reset!(ds_reset)
+    @test ds_reset[begin] == 5.0
+    @test ds_reset[begin] == ds_reset[end]
+    @test ds_reset[1] == 2.0
+
+    ref_s = DataSeries([0.0, 2.0, -4.0])
+    sol_s = DataSeries([0.0, 2.25, -5.0])
+    @test isapprox(relative_maximum_error(sol_s, ref_s), 0.25; rtol = 8 * eps(dt))
 end
 
 @testset "$(rpad("Dataseries with vector-valued data",80))" begin
@@ -122,4 +134,18 @@ end
     @test parent(zero(ds)) == zero(parent(ds))
 
     @test relative_maximum_error(DataSeries(d), ds) == 0
+
+    ds_reset = DataSeries([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
+    @test ds_reset[begin] != ds_reset[end]
+    GeometricBase.reset!(ds_reset)
+    @test ds_reset[begin] == [5.0, 6.0]
+    @test ds_reset[begin] == ds_reset[end]
+    @test ds_reset[begin] !== ds_reset[end]
+    @test ds_reset[1] == [3.0, 4.0]
+
+    # Reference points have distinct minimum and maximum magnitudes so normalizing by
+    # `maximum(abs, ref)` differs from `minimum(abs, ref)` (0.25 vs 1.0).
+    ref_vec = DataSeries([[0.0, 0.0], [1.0, 4.0], [2.0, -8.0]])
+    sol_vec = DataSeries([[0.0, 0.0], [1.5, 4.0], [2.0, -10.0]])
+    @test isapprox(relative_maximum_error(sol_vec, ref_vec), 0.25; rtol = 8 * eps(dt))
 end
