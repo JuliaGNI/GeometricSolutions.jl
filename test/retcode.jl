@@ -19,6 +19,16 @@ pu(u, t, q, p, λ, params) = nothing
 B2(B, t, q, params) = nothing
 pB(B, t, q, p, params) = nothing
 
+struct _ShadowingProblem <: GeometricProblem{Nothing, Float64, Float64} end
+GeometricBase.datatype(::_ShadowingProblem) = Float64
+GeometricBase.timetype(::_ShadowingProblem) = Float64
+GeometricBase.timespan(::_ShadowingProblem) = (0.0, 1.0)
+GeometricBase.timestep(::_ShadowingProblem) = 0.5
+GeometricBase.periodicity(::_ShadowingProblem) = NamedTuple()
+function GeometricBase.initialstate(::_ShadowingProblem)
+    State(0.0, (retcode = StateVariable([1.0]), stats = StateVariable([2.0])))
+end
+
 @testset "$(rpad("A new solution has the default return code and zero stats",80))" begin
     for (T, x₀) in ((Float64, [1.0]), (Float32, Float32[1.0]))
         prob = Tests.ExponentialGrowth.odeproblem(x₀; tbegin = zero(T), tend = one(T),
@@ -154,4 +164,27 @@ end
 
     @test all(s -> s.retcode === ReturnCode.Default, sol2)
     @test all(s -> s.stats === IntegrationStats{Float64}(), sol2)
+end
+
+@testset "$(rpad("Shadowing of retcode and stats fields",80))" begin
+    sol = GeometricSolution(_ShadowingProblem())
+
+    @test hasproperty(sol, :retcode)
+    @test hasproperty(sol, :stats)
+    @test sol.retcode isa DataSeries
+    @test sol.stats isa DataSeries
+    @test sol.retcode[0] == [1.0]
+    @test sol.stats[0] == [2.0]
+
+    @test getfield(sol, :retcode) === ReturnCode.Default
+    @test getfield(sol, :stats) === IntegrationStats{Float64}()
+
+    # `setfield!` updates the solution fields while `getproperty` returns the series.
+    setfield!(sol, :retcode, ReturnCode.Success)
+    s = IntegrationStats{Float64}(1, 0, 0, 0, 0, 0, 0, 0, 0, 0.25)
+    setfield!(sol, :stats, s)
+    @test getfield(sol, :retcode) === ReturnCode.Success
+    @test getfield(sol, :stats) === s
+    @test sol.retcode isa DataSeries
+    @test sol.stats isa DataSeries
 end
