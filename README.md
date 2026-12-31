@@ -15,7 +15,7 @@
 - **Zero-based series types:** `TimeSeries`, `DataSeries`, and `ScalarDataSeries` backed by `OffsetArrays`, together with `GeometricSolutions.ntimesteps` for floating-point step counting.
 - **Return codes and solver statistics:** the public `GeometricSolutions.ReturnCode` enum module (`Default`, `Success`, `MaxIters`, `Stalled`, `InternalLineSearchFailed`, `InternalLinearSolveFailed`, `Unstable`), `successful_retcode`, and `IntegrationStats`.
 - **Error and geometric diagnostics:** `maximum_error`, `relative_maximum_error`, `relative_norm_error`, `compute_difference`, `compute_relative_error`, `compute_error_drift`, `compute_invariant`, `compute_invariant_error`, `compute_momentum_error`, and `compute_one_form`.
-- **Optional HDF5 persistence:** the `GeometricSolutionsHDF5Ext` package extension implements `GeometricBase.h5save` and `GeometricBase.h5load` for `EnsembleSolution` when `HDF5` is loaded.
+- **Optional HDF5 persistence:** the `GeometricSolutionsHDF5Ext` package extension implements `GeometricBase.h5save` and `GeometricBase.h5load` for `EnsembleSolution` when `HDF5` is loaded (persisting time, state series, and parameters; `retcode` and `stats` reset to their defaults on load).
 
 ## Installation
 
@@ -26,7 +26,11 @@ using Pkg
 Pkg.add("GeometricSolutions")
 ```
 
-To enable HDF5 saving and loading for `EnsembleSolution`, install and load [HDF5.jl](https://github.com/JuliaIO/HDF5.jl) alongside *GeometricSolutions.jl*.
+To run the Quick Start examples below, also add [GeometricEquations.jl](https://github.com/JuliaGNI/GeometricEquations.jl) and [GeometricBase.jl](https://github.com/JuliaGNI/GeometricBase.jl). To enable HDF5 saving and loading for `EnsembleSolution`, install and load [HDF5.jl](https://github.com/JuliaIO/HDF5.jl) alongside *GeometricSolutions.jl*:
+
+```julia
+Pkg.add(["GeometricSolutions", "GeometricEquations", "GeometricBase", "HDF5"])
+```
 
 ## Quick Start
 
@@ -46,7 +50,7 @@ prob = PODEProblem(v!, f!, (0.0, 10.0), 0.1, [1.0], [0.0])
 sol = GeometricSolution(prob)
 
 # Populate the stored states and record the integration outcome
-for n in eachtimestep(sol)
+for n in 1:nstore(sol)
     t = sol[n].t
     sol[n].q .= cos(t)
     sol[n].p .= -sin(t)
@@ -63,7 +67,7 @@ hamiltonian(t, q, p, params) = (q[1]^2 + p[1]^2) / 2
 H, relerr = compute_invariant_error(sol.t, sol.q, sol.p, parameters(prob), hamiltonian)
 ```
 
-For an ensemble of problems, `EnsembleSolution` collects one `GeometricSolution` per member and supports HDF5 persistence once `HDF5` is loaded:
+For an ensemble of problems, `EnsembleSolution` collects one `GeometricSolution` per member and supports HDF5 persistence once `HDF5` is loaded. HDF5 files persist time, state series, and parameters; each member's `retcode` and `stats` are not persisted and reset to `ReturnCode.Default` and default `IntegrationStats` on load:
 
 ```julia
 using GeometricBase: h5load, h5save
