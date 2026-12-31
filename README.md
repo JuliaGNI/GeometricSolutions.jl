@@ -10,7 +10,7 @@
 
 ## Features
 
-- **Solution containers:** `GeometricSolution` and `EnsembleSolution` (subtypes of `GeometricBase.AbstractSolution`) with configurable storage stride (`step`), component-wise series access (`sol.t`, `sol.q`, `sol[:q]`), and per-step state indexing (`sol[0]`, `sol[n]`).
+- **Solution containers:** `GeometricSolution` and `EnsembleSolution` (subtypes of `GeometricBase.AbstractSolution`) with configurable storage stride (`step`); `GeometricSolution` provides component-wise series access (`sol.t`, `sol.q`, `sol[:q]`) and 0-based per-step state indexing (`sol[0]`, `sol[n]`), while `EnsembleSolution` collects one `GeometricSolution` per ensemble member.
 - **Equation-specific type aliases:** `SolutionODE`, `SolutionDAE`, `SolutionSDE`, `SolutionPODE`, `SolutionPDAE`, and `SolutionPSDE` specialize `GeometricSolution` on the underlying `GeometricEquations` problem type for dispatch.
 - **Zero-based series types:** `TimeSeries`, `DataSeries`, and `ScalarDataSeries` backed by `OffsetArrays`, together with `GeometricSolutions.ntimesteps` for floating-point step counting.
 - **Return codes and solver statistics:** the public `GeometricSolutions.ReturnCode` enum module (`Default`, `Success`, `MaxIters`, `Stalled`, `InternalLineSearchFailed`, `InternalLinearSolveFailed`, `Unstable`), `successful_retcode`, and `IntegrationStats`.
@@ -84,7 +84,7 @@ loaded = h5load(EnsembleSolution, "ensemble.h5", ens)
 
 Full API reference documentation is available in the [stable documentation](https://JuliaGNI.github.io/GeometricSolutions.jl/stable) and the [latest development documentation](https://JuliaGNI.github.io/GeometricSolutions.jl/latest).
 
-*GeometricSolutions.jl* is part of the [JuliaGNI](https://github.com/JuliaGNI) ecosystem and builds on:
+*GeometricSolutions.jl* is part of the [JuliaGNI](https://github.com/JuliaGNI) ecosystem:
 
 - [GeometricBase.jl](https://github.com/JuliaGNI/GeometricBase.jl) — shared interfaces (`AbstractSolution`, `State`, `h5save`, `h5load`).
 - [GeometricEquations.jl](https://github.com/JuliaGNI/GeometricEquations.jl) — differential equation and ensemble problem definitions.
